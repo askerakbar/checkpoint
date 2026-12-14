@@ -3,6 +3,7 @@
 namespace AskerAkbar\Checkpoint\Pages;
 
 use AskerAkbar\Checkpoint\Settings\CheckpointSettings;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\TextInput;
@@ -10,6 +11,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Forms\Form;
 use Filament\Forms\Get;
 use Filament\Pages\SettingsPage;
+use Illuminate\Support\Facades\Gate;
 
 class CheckpointSettingsPage extends SettingsPage
 {
@@ -18,6 +20,16 @@ class CheckpointSettingsPage extends SettingsPage
     protected static ?string $navigationIcon = 'heroicon-o-adjustments-horizontal';
 
     protected static string $settings = CheckpointSettings::class;
+
+    public static function canAccess(): bool
+    {
+        return Gate::forUser(Filament::auth()->user())->allows('manage-checkpoint-settings');
+    }
+
+    protected function beforeSave(): void
+    {
+        Gate::forUser(Filament::auth()->user())->authorize('manage-checkpoint-settings');
+    }
 
     public static function getNavigationLabel(): string
     {
@@ -85,12 +97,16 @@ class CheckpointSettingsPage extends SettingsPage
                                     ->label(__('checkpoint::checkpoint.settings.checkpoint.form.admin_notification_email.label')),
                                 TextInput::make('notify_after_lockouts')
                                     ->required()
+                                    ->integer()
+                                    ->minValue(1)
                                     ->hidden(fn (Get $get): bool => ! $get('notify_on_lockout'))
                                     ->label(__('checkpoint::checkpoint.settings.checkpoint.form.notify_after_lockouts.label'))
                                     ->helperText(__('checkpoint::checkpoint.settings.checkpoint.form.notify_after_lockouts.helper_text'))
                                     ->suffix(__('checkpoint::checkpoint.settings.checkpoint.form.lockouts')),
                         TextInput::make('notification_time_frame')
                                     ->required()
+                                    ->integer()
+                                    ->minValue(1)
                                     ->hidden(fn (Get $get): bool => ! $get('notify_on_lockout'))
                                     ->label(__('checkpoint::checkpoint.settings.checkpoint.form.notification_time_frame.label'))
                                     ->helperText(__('checkpoint::checkpoint.settings.checkpoint.form.notification_time_frame.helper_text'))

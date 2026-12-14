@@ -14,7 +14,11 @@ class {{ class }} extends Notification
 
    public function __construct(array $data)
    {
-       $this->data = $data;
+       $this->data = [
+           'email' => $data['email'],
+           'ip_address' => $data['ip_address'] ?? null,
+           'user_agent' => $data['user_agent'] ?? null,
+       ];
    }
 
    public function via($notifiable)
