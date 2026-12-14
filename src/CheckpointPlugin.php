@@ -2,8 +2,11 @@
 
 namespace AskerAkbar\Checkpoint;
 
+use AskerAkbar\Checkpoint\Pages\Auth\FilamentV5Login;
 use AskerAkbar\Checkpoint\Pages\Auth\Login;
 use AskerAkbar\Checkpoint\Pages\CheckpointSettingsPage;
+use AskerAkbar\Checkpoint\Pages\FilamentV5CheckpointSettingsPage;
+use Filament\Auth\Pages\Login as NativeV5Login;
 use Filament\Contracts\Plugin;
 use Filament\Panel;
 
@@ -29,7 +32,17 @@ class CheckpointPlugin implements Plugin
 
     public function register(Panel $panel): void
     {
-        $panel->pages($this->pages)->login($this->login);
+        if (! class_exists(NativeV5Login::class)) {
+            $panel->pages($this->pages)->login($this->login);
+
+            return;
+        }
+
+        $panel->pages([FilamentV5CheckpointSettingsPage::class]);
+
+        if ($panel->getLoginRouteAction() === NativeV5Login::class) {
+            $panel->login(FilamentV5Login::class);
+        }
     }
 
     public function boot(Panel $panel): void {}

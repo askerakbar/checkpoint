@@ -48,14 +48,13 @@
     ],
     "require": {
         "php": "^8.1",
-        "filament/filament": "^3.3",
-        "filament/spatie-laravel-settings-plugin": "^3.3",
+        "filament/filament": "^3.3|^5.12",
+        "filament/spatie-laravel-settings-plugin": "^3.3|^5.12",
         "spatie/laravel-package-tools": "^1.16"
     },
     "require-dev": {
         "pestphp/pest": "^3.0",
         "orchestra/testbench": "^9.0|^10.0",
-        "pestphp/pest-plugin-livewire": "^3.0",
         "pestphp/pest-plugin-laravel": "^3.0"
     }
 }
