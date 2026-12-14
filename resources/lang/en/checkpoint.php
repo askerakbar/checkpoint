@@ -14,11 +14,11 @@ return [
                 'attempts' => 'Attempts',
                 'max_attempts' => [
                     'label' => 'Max Attempts',
-                    'helper_text' => 'The maximum number of failed login attempts allowed before a user is locked out',
+                    'helper_text' => 'Failed sign-ins from an IP address in this panel before a lockout starts',
                 ],
                 'lockout_duration' => [
                     'label' => 'Lockout Duration',
-                    'helper_text' => 'The length of time (in seconds) that a user remains locked out after exceeding the maximum number of login attempts',
+                    'helper_text' => 'The failure window and the duration of a new lockout, in seconds',
                 ],
                 'notify_on_lockout' => [
                     'label' => 'Notify Admin on Lockout',
@@ -29,7 +29,7 @@ return [
                 ],
                 'notify_after_lockouts' => [
                     'label' => 'Notify Admin after',
-                    'helper_text' => 'Specify how many lockouts must occur on an IP address before a notification is sent to the admin',
+                    'helper_text' => 'New lockouts in this panel before an admin receives an email',
                 ],
                 'notification_time_frame' => [
                     'label' => 'Notification Time Frame',
@@ -38,9 +38,9 @@ return [
             ],
         ],
         'mail' => [
-            'subject' => 'Account Lockout Notification',
+            'subject' => 'Checkpoint Login Lockout Alert',
             'greeting' => 'Hello!',
-            'line_1' => 'This notification was sent automatically via Auth Control Plugin.',
+            'line_1' => 'Checkpoint sent this alert automatically.',
             'line_2' => 'Multiple failed login attempts have been detected from an IP address.',
             'email' => 'Email',
             'ip_address' => 'IP Address',

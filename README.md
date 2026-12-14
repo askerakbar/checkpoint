@@ -4,50 +4,71 @@
 
 This Filament PHP plugin improves login security by letting you customize rate-limiting settings like duration and the number of attempts. It also notifies admins about suspicious activity
 
-## Installation
+## Install on Filament v3
 
-You can install the package via composer:
+Install Checkpoint in an existing Filament 3.3 panel application with the PHP version required by your Laravel application. Checkpoint requires PHP 8.1 or newer.
 
 ```bash
-composer require askerakbar/checkpoint -W
+composer require askerakbar/checkpoint
 ```
 
-This plugin requires Spatie's Laravel Settings package. Before running the Checkpoint migrations, you must first publish and run the settings migrations.
-
-To do this, use the following command:
+Publish the Spatie settings table migration if the application does not already have it. Then publish and run the Checkpoint settings migration.
 
 ```bash
-php artisan vendor:publish --provider="Spatie\LaravelSettings\LaravelSettingsServiceProvider" --tag="migrations"
-```
-Once that's complete, you can proceed with publishing and running the Checkpoint migrations:
-
-```bash
-php artisan vendor:publish --tag="checkpoint-migrations"
+php artisan vendor:publish --provider="Spatie\LaravelSettings\LaravelSettingsServiceProvider" --tag=migrations
+php artisan vendor:publish --tag=checkpoint-migrations
 php artisan migrate
 ```
 
-Optionally, you can publish the language files with:
+Register `CheckpointPlugin::make()` in the panel provider's existing `panel()` method.
 
-```bash
-php artisan vendor:publish --tag="checkpoint-translations"
-```
+```php
+use AskerAkbar\Checkpoint\CheckpointPlugin;
+use Filament\Panel;
 
-## Usage
-
-You need to initialize the plugin in your Filament panel provider. You can do this by adding the `CheckpointPlugin` to the `plugins` method of your panel.
-
-```php 
-use Askar\Checkpoint\CheckpointPlugin;
-
-public function plugins(): array
+public function panel(Panel $panel): Panel
 {
-    return [
-        //...other plugins
-        CheckpointPlugin::make(),
-    ];
+    return $panel
+        // Keep the existing panel configuration here.
+        ->plugins([
+            CheckpointPlugin::make(),
+        ]);
 }
 ```
 
+Define the `manage-checkpoint-settings` gate in your application's service provider and connect it to your existing roles or permissions. Laravel denies access to the settings page and saves until this gate grants access. The login limiter works independently of access to the settings page.
+
+```php
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
+
+Gate::define('manage-checkpoint-settings', fn (User $user): bool =>
+    $user->can('manage-panel-security')
+);
+```
+
+In this example, `manage-panel-security` is an ability defined by the host application.
+
+## Lockouts and alerts
+
+- Checkpoint counts failed sign-ins from each IP address within each panel. The defaults are three failures in 120 seconds and a new 120-second lockout after the third failure.
+- With alerts enabled, the default is one email when five new lockouts occur within a 300-second window for the panel. The email includes the attempted email address, IP address, and user agent of the lockout that reached the threshold.
+- Checkpoint settings are shared across registered panels. Use a shared Laravel cache store when the application serves requests from more than one instance. Configure the application's mail transport before enabling alerts.
+- Publish translation files with `php artisan vendor:publish --tag=checkpoint-translations` if you need custom labels.
+
+## Upgrade from 0.0.2
+
+Keep the existing settings and migrations. Define the `manage-checkpoint-settings` gate before deploying if administrators need access to the Checkpoint settings page. Review the alert threshold because the window now counts distinct lockouts across the panel. If the settings migrations were never installed, follow the publishing steps above.
+
+## Consumer verification
+
+From a disposable Laravel application with Filament v3, register Checkpoint on a panel with ID and path `admin` and publish both migrations as described above. Use SQLite in the Laravel PHPUnit configuration and a test user model that can access the panel. Run this suite from the application root.
+
+```bash
+vendor/bin/phpunit /path/to/checkpoint/tests/Fixtures/CheckpointConsumer.php
+```
+
+The suite uses synthetic accounts and fake notifications and refreshes the test database.
 
 ## Contribute / Report a bug / Security Vulnerabilities
 If you would like to contriubte, please feel free to submit pull requests or open issues.
