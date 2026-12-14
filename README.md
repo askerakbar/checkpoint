@@ -1,15 +1,15 @@
 <img src="https://raw.githubusercontent.com/askerakbar/checkpoint/main/demo/asker-akbar-checkpoint.jpg" width="100%"/>
 
-# Checkpoint - A Filament PHP Plugin to enhance login Security with custom rate limiting, lockout and admin alerts
+# Checkpoint
 
-This Filament PHP plugin improves login security by letting you customize rate-limiting settings like duration and the number of attempts. It also notifies admins about suspicious activity
+Protect Filament panels with configurable failed-login limits, timed lockouts, and optional admin email alerts while preserving Filament 5’s native login and MFA.
 
 ## Installation
 
-Checkpoint works with Filament 3.3+ and Filament 5.12+. Use the PHP and Laravel versions required by your Filament installation. The published 0.1.0 release supports Filament v3.
+Checkpoint 0.2.0 supports **Filament 3.3+ and Filament 5.12+**. Use the PHP and Laravel versions required by your Filament installation. [Release notes](https://github.com/askerakbar/checkpoint/releases/tag/0.2.0)
 
 ```bash
-composer require askerakbar/checkpoint
+composer require "askerakbar/checkpoint:^0.2"
 ```
 
 Publish the Spatie settings table migration if the application does not already have it. Then publish and run the Checkpoint settings migration.
@@ -62,6 +62,10 @@ Panels with a custom sign-in route or no password login keep that configuration.
 - With alerts enabled, the default is one email when five new lockouts occur within a 300-second window for the panel. The email includes the attempted email address, IP address, and user agent of the lockout that reached the threshold.
 - Checkpoint settings are shared across registered panels. Use a shared Laravel cache store when the application serves requests from more than one instance. Configure the application's mail transport before enabling alerts.
 - Publish translation files with `php artisan vendor:publish --tag=checkpoint-translations` if you need custom labels.
+
+## Upgrade from 0.1.x
+
+Upgrade with the Composer command above. The release uses the existing settings and migrations. Keep the `manage-checkpoint-settings` gate. On Filament v5 panels that use the standard password login, call `->login()` before registering Checkpoint.
 
 ## Upgrade from 0.0.2
 
