@@ -13,6 +13,13 @@ jobs:
   build:
 
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - php: '8.2'
+            filament: '^3.3'
+          - php: '8.4'
+            filament: '^5.12'
 
     steps:
       - uses: actions/checkout@v4
@@ -20,11 +27,11 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: 8.2
+          php-version: ${{ matrix.php }}
           tools: composer:v2
 
       - name: Install dependencies
-        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+        run: composer update --with "filament/filament:${{ matrix.filament }}" --no-interaction --prefer-dist --optimize-autoloader
 
       - name: Tests
         run: ./vendor/bin/pest --ci

@@ -1,9 +1,12 @@
 <?php
 
 use App\Models\User;
-use AskerAkbar\Checkpoint\Notifications\CheckpointAccountLockoutNotification;
 use AskerAkbar\Checkpoint\Pages\Auth\Login;
+use AskerAkbar\Checkpoint\Pages\Auth\FilamentV5Login;
+use AskerAkbar\Checkpoint\Notifications\CheckpointAccountLockoutNotification;
 use AskerAkbar\Checkpoint\Pages\CheckpointSettingsPage;
+use AskerAkbar\Checkpoint\Pages\FilamentV5CheckpointSettingsPage;
+use Filament\Schemas\Schema;
 use AskerAkbar\Checkpoint\Settings\CheckpointSettings;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -34,7 +37,9 @@ final class CheckpointConsumer extends TestCase
 
     public function test_registered_login_page_accepts_valid_credentials(): void
     {
-        $this->get('/admin/login')->assertOk();
+        $expectedPage = class_exists(Schema::class) ? FilamentV5Login::class : Login::class;
+        $this->assertSame($expectedPage, Filament::getCurrentPanel()->getLoginRouteAction());
+        $this->get('/admin/login')->assertOk()->assertSeeLivewire($expectedPage);
         $user = User::factory()->create(['password' => 'fixture-password']);
 
         $this->attempt($user->email, 'fixture-password')->assertRedirect();
@@ -71,7 +76,8 @@ final class CheckpointConsumer extends TestCase
         });
 
         $this->get('/admin/checkpoint/settings')->assertOk();
-        $page = Livewire::test(CheckpointSettingsPage::class)
+        $pageClass = class_exists(Schema::class) ? FilamentV5CheckpointSettingsPage::class : CheckpointSettingsPage::class;
+        $page = Livewire::test($pageClass)
             ->set('data.max_attempts', 4)
             ->call('save')
             ->assertHasNoErrors();
@@ -130,7 +136,7 @@ final class CheckpointConsumer extends TestCase
 
     private function attempt(string $email, string $password)
     {
-        return Livewire::test(Login::class)
+        return Livewire::test(Filament::getCurrentPanel()->getLoginRouteAction())
             ->set('data.email', $email)
             ->set('data.password', $password)
             ->call('authenticate');

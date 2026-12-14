@@ -4,9 +4,9 @@
 
 This Filament PHP plugin improves login security by letting you customize rate-limiting settings like duration and the number of attempts. It also notifies admins about suspicious activity
 
-## Install on Filament v3
+## Installation
 
-Install Checkpoint in an existing Filament 3.3 panel application with the PHP version required by your Laravel application. Checkpoint requires PHP 8.1 or newer.
+Checkpoint works with Filament 3.3+ and Filament 5.12+. Use the PHP and Laravel versions required by your Filament installation. The published 0.1.0 release supports Filament v3.
 
 ```bash
 composer require askerakbar/checkpoint
@@ -20,7 +20,7 @@ php artisan vendor:publish --tag=checkpoint-migrations
 php artisan migrate
 ```
 
-Register `CheckpointPlugin::make()` in the panel provider's existing `panel()` method.
+Register `CheckpointPlugin::make()` in the panel provider's existing `panel()` method. Call `->login()` before adding the plugin.
 
 ```php
 use AskerAkbar\Checkpoint\CheckpointPlugin;
@@ -30,6 +30,7 @@ public function panel(Panel $panel): Panel
 {
     return $panel
         // Keep the existing panel configuration here.
+        ->login()
         ->plugins([
             CheckpointPlugin::make(),
         ]);
@@ -49,6 +50,12 @@ Gate::define('manage-checkpoint-settings', fn (User $user): bool =>
 
 In this example, `manage-panel-security` is an ability defined by the host application.
 
+## Filament v5 authentication
+
+Checkpoint integrates with Filament's standard password login. Filament still handles credentials, sessions, and MFA, including its own challenge and rate limits. Checkpoint applies its failed-sign-in policy to the password stage.
+
+Panels with a custom sign-in route or no password login keep that configuration. A custom Filament password login page can opt in by extending `AskerAkbar\Checkpoint\Pages\Auth\FilamentV5Login`. If you upgrade an existing panel to v5, keep the settings migrations and the `manage-checkpoint-settings` gate.
+
 ## Lockouts and alerts
 
 - Checkpoint counts failed sign-ins from each IP address within each panel. The defaults are three failures in 120 seconds and a new 120-second lockout after the third failure.
@@ -62,13 +69,19 @@ Keep the existing settings and migrations. Define the `manage-checkpoint-setting
 
 ## Consumer verification
 
-From a disposable Laravel application with Filament v3, register Checkpoint on a panel with ID and path `admin` and publish both migrations as described above. Use SQLite in the Laravel PHPUnit configuration and a test user model that can access the panel. Run this suite from the application root.
+From a disposable Laravel application with either supported Filament version, register Checkpoint on a panel with ID and path `admin` and publish both migrations as described above. Use SQLite in the Laravel PHPUnit configuration and a test user model that can access the panel. Run this suite from the application root.
 
 ```bash
 vendor/bin/phpunit /path/to/checkpoint/tests/Fixtures/CheckpointConsumer.php
 ```
 
-The suite uses synthetic accounts and fake notifications and refreshes the test database.
+For the v5 MFA suite, configure Filament's native app authentication provider and a test user model that implements `HasAppAuthentication` with a persisted secret.
+
+```bash
+vendor/bin/phpunit /path/to/checkpoint/tests/Fixtures/CheckpointV5Consumer.php
+```
+
+Both suites use synthetic accounts and refresh the test database. The common suite fakes email notifications.
 
 ## Contribute / Report a bug / Security Vulnerabilities
 If you would like to contriubte, please feel free to submit pull requests or open issues.
