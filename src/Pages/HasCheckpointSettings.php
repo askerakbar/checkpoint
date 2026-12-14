@@ -2,7 +2,6 @@
 
 namespace AskerAkbar\Checkpoint\Pages;
 
-use AskerAkbar\Checkpoint\Settings\CheckpointSettings;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -10,10 +9,6 @@ use Illuminate\Support\Facades\Gate;
 
 trait HasCheckpointSettings
 {
-    protected static ?string $slug = 'checkpoint/settings';
-
-    protected static string $settings = CheckpointSettings::class;
-
     public static function canAccess(): bool
     {
         return Gate::forUser(Filament::auth()->user())->allows('manage-checkpoint-settings');

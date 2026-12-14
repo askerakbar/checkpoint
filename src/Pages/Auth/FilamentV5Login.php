@@ -8,6 +8,10 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\Guard;
 use SensitiveParameter;
 
+if (! class_exists(BaseLogin::class)) {
+    return;
+}
+
 class FilamentV5Login extends BaseLogin
 {
     protected function rateLimit($maxAttempts, $decaySeconds = 60, $method = null, $component = null)

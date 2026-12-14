@@ -9,6 +9,10 @@ use Filament\Http\Responses\Auth\Contracts\LoginResponse;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Pages\Auth\Login as BaseLogin;
 
+if (! class_exists(BaseLogin::class)) {
+    return;
+}
+
 class Login extends BaseLogin
 {
     protected static string $view = 'checkpoint::login';
